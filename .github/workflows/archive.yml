@@ -1,0 +1,21 @@
+name: Archive sources
+on:
+  push:
+    branches: [main]
+    paths: [catalog.json, 'configs/**', archive.py, .github/workflows/archive.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: archive-sources
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify inputs and publish missing source versions
+        run: python3 archive.py --publish
+        env:
+          GH_TOKEN: ${{ github.token }}
